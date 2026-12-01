@@ -4,14 +4,9 @@
   window.addEventListener('scroll',sc,{passive:true});requestAnimationFrame(sc);
   if(bg){
     bg.addEventListener('click',function(){var o=top.classList.toggle('open');bg.setAttribute('aria-expanded',o);bg.setAttribute('aria-label',o?'Zamknij menu':'Otwórz menu')});
-    document.querySelectorAll('.menu a').forEach(function(a){a.addEventListener('click',function(){top.classList.remove('open');bg.setAttribute('aria-expanded','false');bg.setAttribute('aria-label','Otwórz menu')})});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&top.classList.contains('open')){top.classList.remove('open');bg.setAttribute('aria-expanded','false');bg.focus()}});
   }
-  var links=[].slice.call(document.querySelectorAll('.menu a[href^="#"]'));
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
-    links.forEach(function(l){var t=document.querySelector(l.getAttribute('href'));if(t)io.observe(t)});
-  }
-  // pas zdjec: palec natywnie, mysz przeciaganiem, strzalki
+  // pas kafli: palec natywnie, mysz przeciaganiem, strzalki
   var moved=false;
   document.querySelectorAll('[data-tor]').forEach(function(tor){
     var down=false,sx=0,sl=0;
@@ -24,20 +19,6 @@
     var nav=document.querySelector('[data-nav="'+tor.id+'"]');
     if(nav)nav.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){tor.scrollBy({left:step()*(+b.dataset.k),behavior:'smooth'})})});
   });
-  // lightbox
-  var lb=document.getElementById('lb'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap');
-  var its=[].slice.call(document.querySelectorAll('[data-lb]')),cur=0,last=null;
-  function show(i){cur=(i+its.length)%its.length;var b=its[cur],im=b.querySelector('img');li.src=b.dataset.lb;li.alt=im.alt;var c=b.parentNode.querySelector('figcaption');lc.textContent=c?c.textContent:''}
-  function open(i){last=document.activeElement;show(i);lb.hidden=false;document.body.style.overflow='hidden';lb.querySelector('.x').focus()}
-  function close(){lb.hidden=true;document.body.style.overflow='';li.removeAttribute('src');if(last)last.focus()}
-  its.forEach(function(b,i){b.addEventListener('click',function(){open(i)})});
-  lb.querySelector('.x').addEventListener('click',close);
-  lb.querySelector('.pv').addEventListener('click',function(){show(cur-1)});
-  lb.querySelector('.nx').addEventListener('click',function(){show(cur+1)});
-  lb.addEventListener('click',function(e){if(e.target===lb)close()});
-  document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
-  var tx=0;lb.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
-  lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(cur+(d<0?1:-1))});
   // mapa przy przewinieciu
   var m=document.getElementById('mapa');
   function load(){if(m.dataset.ok)return;m.dataset.ok=1;var f=document.createElement('iframe');f.src=m.dataset.src;f.title=m.dataset.title||'Mapa';f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';m.appendChild(f)}
@@ -45,5 +26,11 @@
   // formularz pokazowy
   var f=document.getElementById('form'),msg=document.getElementById('msg');
   if(f)f.addEventListener('submit',function(e){e.preventDefault();msg.hidden=false;msg.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  // cookies
+  var ck=document.getElementById('cookies');
+  if(ck){
+    ck.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){try{localStorage.setItem('bb_cookies',b.dataset.c)}catch(e){}ck.hidden=true})});
+    document.querySelectorAll('[data-cookies]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();ck.hidden=false})});
+  }
   var y=document.getElementById('rok');if(y)y.textContent=new Date().getFullYear();
 })();
